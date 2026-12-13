@@ -1,0 +1,31 @@
+# Cấu hình local và secret
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# File hệ điều hành
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# File tạm của trình soạn thảo
+*.swp
+*.swo
+*~
+
+# Chỉ công bố các tài liệu Markdown ở thư mục gốc đã chọn
+/*.md
+!/README.md
+!/CONTRIBUTING.md
+/internal/
+/docs/repository-layout.md
+/.aws/
+/.codex/
+/.agents/
+*.bundle
+
+/team-template*/
+node_modules/
+*.sqlite*

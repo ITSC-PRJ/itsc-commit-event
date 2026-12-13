@@ -1,0 +1,29 @@
+name: ITSCommit
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Docs and Starter Pack
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22.22.1"
+      - run: node scripts/check.mjs
+      - name: HTTP smoke test
+        working-directory: starter
+        run: |
+          node server.mjs &
+          trap 'kill $!' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:3000/api/tasks | grep 'title'

@@ -1,0 +1,89 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1d2234;
+  background: #f3f2f9;
+  line-height: 1.6;
+}
+
+body {
+  margin: 0;
+  padding: clamp(1rem, 5vw, 4rem);
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 46rem;
+  margin-inline: auto;
+  background: #fff;
+  border: 1px solid #d9d8e5;
+  border-top: 0.45rem solid #49379c;
+}
+
+.intro,
+section {
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+}
+
+.brand {
+  color: #49379c;
+  font-weight: 700;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 6vw, 3.1rem);
+  line-height: 1.15;
+  margin-block: 0.4rem 1rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin-bottom: 0.4rem;
+}
+
+p + p {
+  margin-top: 0.75rem;
+}
+
+section {
+  border-top: 1px solid #d9d8e5;
+}
+
+code {
+  background: #f3f2f9;
+  padding: 0.1em 0.25em;
+  overflow-wrap: anywhere;
+}
+
+button {
+  margin-top: 0.9rem;
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: #49379c;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #595569;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 3px solid #49379c;
+  outline-offset: 3px;
+}
+
+#check-result:not(:empty) {
+  margin-top: 0.75rem;
+  color: #185940;
+  font-weight: 600;
+}

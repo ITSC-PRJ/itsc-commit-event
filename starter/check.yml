@@ -1,0 +1,21 @@
+name: Starter
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.1'
+      - run: node --check public/app.js
+      - run: node --test server.test.mjs
+      - name: HTTP
+        run: |
+          node server.mjs &
+          trap 'kill $!' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:3000/api/tasks | grep 'title'

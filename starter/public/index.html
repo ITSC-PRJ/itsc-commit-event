@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Việc cần làm · ITSCommit</title>
+<style>
+  body { max-width: 34rem; margin: 8vh auto; padding: 1rem; font: 1.1rem/1.6 system-ui; color: #153348; background: #f2f7fa }
+  form { display: flex; gap: .5rem; flex-wrap: wrap }
+  input, button, li { font: inherit; padding: .65rem; border: 1px solid #8296a3; border-radius: .5rem; background: white }
+  input { flex: 1; min-width: 0 }
+  button { color: white; background: #006356; cursor: pointer }
+  ul { padding: 0; list-style: none }
+  li { overflow-wrap: anywhere; margin-bottom: .6rem }
+</style>
+<h1>Việc cần làm</h1>
+<form>
+  <input aria-label="Tên công việc" placeholder="Nhập việc mới" required maxlength="80">
+  <button>Thêm việc</button>
+</form>
+<p role="status"></p>
+<ul></ul>
+<script src="/app.js"></script>
+</html>
