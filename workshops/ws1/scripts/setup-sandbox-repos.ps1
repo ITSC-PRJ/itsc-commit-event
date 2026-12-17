@@ -25,11 +25,44 @@ param(
 
     [string]$TemplateRepo = "",
 
-    [Parameter(Mandatory = $true)]
-    [hashtable[]]$Members
+    [Parameter(Mandatory = $false)]
+    [hashtable[]]$Members = @(),
+
+    [switch]$CreatePlaceholderIssues
 )
 
 $ErrorActionPreference = "Stop"
+
+function New-Lab1Issue {
+    param(
+        [string]$Repo,
+        [string]$DisplayName,
+        [string]$Username = ""
+    )
+
+    $fileTarget = if ($Username) { "members/$Username.md" } else { "members/<username>.md" }
+    $userNote = if ($Username) { "(theo đúng GitHub username ``$Username``)" } else { "(dùng đúng GitHub username của bạn)" }
+    $title = "Bài 1: tạo file giới thiệu cho $DisplayName"
+    $body = @"
+## Mô tả công việc
+Tạo file ``$fileTarget`` $userNote để giới thiệu ngắn về bản thân (3 dòng: tên, vai trò dự kiến, sở thích/kỳ vọng).
+
+## Tiêu chí hoàn thành
+- [ ] Tạo branch từ ``main`` mới nhất theo quy ước ``docs/<số-issue>-gioi-thieu-<ten>``
+- [ ] Tạo và commit file ``$fileTarget`` (không sửa file của bạn khác)
+- [ ] Mở Pull Request có ``Closes #<số-issue>`` và chọn 1 đồng đội làm Reviewer
+- [ ] Được ít nhất 1 Approve, Squash & Merge và xóa branch
+"@
+
+    if ($Username) {
+        Write-Host "==> Tạo Issue cho $DisplayName ($Username)..." -ForegroundColor Cyan
+        gh issue create --repo $Repo --title $title --body $body --assignee $Username
+    }
+    else {
+        Write-Host "==> Tạo Issue mẫu chưa assign cho $DisplayName..." -ForegroundColor Cyan
+        gh issue create --repo $Repo --title $title --body $body
+    }
+}
 
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
     throw "Cần cài GitHub CLI (gh) và chạy 'gh auth login' trước khi chạy script này."
@@ -60,22 +93,15 @@ foreach ($m in $Members) {
 }
 
 # 4. Tạo sẵn 4 Issue Bài 1
-foreach ($m in $Members) {
-    $u = $m.Username
-    $name = $m.DisplayName
-    $title = "Bài 1: tạo file giới thiệu cho $name"
-    $body = @"
-## Mô tả công việc
-Tạo file ``members/$u.md`` (theo đúng GitHub username ``$u``) để giới thiệu ngắn về bản thân (3 dòng: tên, vai trò dự kiến, sở thích/kỳ vọng).
-
-## Tiêu chí hoàn thành
-- [ ] Tạo branch từ ``main`` mới nhất theo quy ước ``docs/<số-issue>-gioi-thieu-<ten>``
-- [ ] Tạo và commit file ``members/$u.md`` (không sửa file của bạn khác)
-- [ ] Mở Pull Request có ``Closes #<số-issue>`` và chọn 1 đồng đội làm Reviewer
-- [ ] Được ít nhất 1 Approve, Squash & Merge và xóa branch
-"@
-    Write-Host "==> Tạo Issue cho $name ($u)..." -ForegroundColor Cyan
-    gh issue create --repo $FullRepo --title $title --body $body --assignee $u
+if ($Members.Count -gt 0) {
+    foreach ($m in $Members) {
+        New-Lab1Issue -Repo $FullRepo -DisplayName $m.DisplayName -Username $m.Username
+    }
+}
+elseif ($CreatePlaceholderIssues) {
+    1..4 | ForEach-Object {
+        New-Lab1Issue -Repo $FullRepo -DisplayName "Thành viên $_"
+    }
 }
 
 # 5. Bật Branch protection cho main (yêu cầu PR + 1 approval)
