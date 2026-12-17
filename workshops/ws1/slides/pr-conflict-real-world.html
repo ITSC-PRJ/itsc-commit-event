@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pull Request &amp; Merge Conflict trong Dự án Thật</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .progress-bar { height: 4px; background: var(--surface); width: 100%; }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 44px;
+      overflow-y: auto;
+    }
+    .slide { display: none; width: 100%; max-width: 1120px; animation: fadeIn 0.2s ease; }
+    .slide.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 42px; line-height: 1.15; margin-bottom: 14px; }
+    h2 { font-size: 32px; line-height: 1.2; margin-bottom: 18px; }
+    h3 { font-size: 19px; margin-bottom: 8px; color: var(--accent); }
+    p, li { font-size: 17px; line-height: 1.5; color: #e2e8f0; }
+    .subtitle { font-size: 20px; color: var(--muted); margin-bottom: 24px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .card.highlight { border-color: var(--accent); background: rgba(56, 189, 248, 0.07); }
+    .card.warn { border-color: var(--rose); background: rgba(251, 113, 133, 0.08); }
+    .card.ok { border-color: var(--green); background: rgba(52, 211, 153, 0.08); }
+    ul, ol { padding-left: 20px; }
+    li + li { margin-top: 7px; }
+    code {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      background: #0b1220;
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+    .conflict-box {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      background: #0b1220;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .c-line { padding: 4px 14px; white-space: pre; }
+    .c-head { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; font-weight: 700; }
+    .c-curr { background: rgba(56, 189, 248, 0.1); }
+    .c-sep { background: rgba(148, 163, 184, 0.2); color: var(--muted); font-weight: 700; }
+    .c-inc { background: rgba(52, 211, 153, 0.1); }
+    .c-main { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; font-weight: 700; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .b-fe { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .b-be { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; }
+    .b-qa { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .quiz-opt:hover { border-color: var(--accent); }
+    .quiz-opt.correct { border-color: var(--green); background: rgba(52, 211, 153, 0.18); color: #a7f3d0; font-weight: 600; }
+    .quiz-opt.wrong { border-color: var(--rose); background: rgba(251, 113, 133, 0.18); color: #fecdd3; }
+    .quiz-feedback { margin-top: 8px; font-size: 14px; color: var(--amber); min-height: 20px; }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 32px;
+      border-top: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .nav-btns { display: flex; gap: 10px; align-items: center; }
+    .nav-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+  <main>
+    <!-- SLIDE 1 -->
+    <section class="slide active">
+      <span class="tag">Ví dụ dự án thật · ITSC Event Hub</span>
+      <h1>Pull Request &amp; Merge Conflict như ngoài dự án thật</h1>
+      <p class="subtitle">Bối cảnh: Đội 4 người đang xây Webapp Quản lý Sự kiện CLB ITSC (Next.js + TypeScript)</p>
+      <div class="grid-4">
+        <div class="card">
+          <span class="badge b-fe">Frontend</span>
+          <h3 style="margin-top: 8px;">An (Issue #12)</h3>
+          <p>Làm nút &amp; form <strong>Tạo sự kiện mới</strong> (<code>feat/12-form-tao-su-kien</code>).</p>
+        </div>
+        <div class="card">
+          <span class="badge b-fe">Frontend</span>
+          <h3 style="margin-top: 8px;">Bình (Issue #14)</h3>
+          <p>Làm nút &amp; trang <strong>Danh sách sự kiện</strong> (<code>feat/14-danh-sach-su-kien</code>).</p>
+        </div>
+        <div class="card">
+          <span class="badge b-be">Backend</span>
+          <h3 style="margin-top: 8px;">Chi (Issue #15)</h3>
+          <p>Validate sức chứa &amp; API lưu sự kiện (<code>fix/15-validate-so-luong-ve</code>).</p>
+        </div>
+        <div class="card highlight">
+          <span class="badge b-qa">Reviewer</span>
+          <h3 style="margin-top: 8px;">Dũng (QA/Review)</h3>
+          <p>Đọc PR, test edge case, góp ý sửa lỗi &amp; bấm Approve.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <span class="tag">Phần 1 · Mở Pull Request chuẩn</span>
+      <h2>PR "ác mộng" vs PR chuẩn dự án thật</h2>
+      <div class="grid-2">
+        <div class="card warn">
+          <h3>❌ PR "ác mộng" của newbie</h3>
+          <ul>
+            <li><strong>Tiêu đề:</strong> <code>update code</code> / <code>fix</code></li>
+            <li><strong>Issue:</strong> Không ghi <code>Closes #12</code></li>
+            <li><strong>Files changed:</strong> Sửa <strong>18 file</strong> (làm luôn Login, đụng file của Bình, dính <code>.env</code> và <code>node_modules</code>)</li>
+            <li><strong>Mô tả:</strong> Trống trơn, không ảnh chụp, còn sót <code>console.log("test")</code></li>
+            <li><strong>Hậu quả:</strong> Không ai dám Approve, review mất 2 tiếng vẫn sót bug.</li>
+          </ul>
+        </div>
+        <div class="card ok">
+          <h3>✅ PR chuẩn của An</h3>
+          <ul>
+            <li><strong>Tiêu đề:</strong> <code>feat: thêm form tạo sự kiện</code></li>
+            <li><strong>Issue:</strong> Ghi <code>Closes #12</code> ngay đầu mô tả</li>
+            <li><strong>Files changed:</strong> Gọn đúng <strong>3 file</strong> của Issue #12</li>
+            <li><strong>Mô tả:</strong> Liệt kê thay đổi, ảnh chụp màn hình form, cách tự test (nhập dữ liệu mẫu → F5 vẫn còn)</li>
+            <li><strong>Kết quả:</strong> Dũng đọc 5 phút là hiểu, bắt đúng chỗ thiếu!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <span class="tag">Phần 1 · Kỹ năng Review PR</span>
+      <h2>Reviewer đọc PR thế nào trong 5 phút?</h2>
+      <div class="grid-2" style="margin-bottom: 16px;">
+        <div class="card">
+          <h3>4 bước soi tab <code>Files changed</code></h3>
+          <ol>
+            <li><strong>Đọc Issue #12 trước:</strong> Code có đi lạc đề không?</li>
+            <li><strong>Soi rác &amp; bảo mật:</strong> Có lộ <code>.env</code>, API key, <code>console.log</code> không?</li>
+            <li><strong>Soi Edge Case (ca khó):</strong> Nếu user bỏ trống tên hoặc nhập <code>capacity = -5</code> thì sao?</li>
+            <li><strong>Soi UX:</strong> Bấm nút Lưu 2 lần liên tiếp có tạo 2 sự kiện trùng không?</li>
+          </ol>
+        </div>
+        <div class="card highlight">
+          <h3>Viết comment phân biệt mức độ</h3>
+          <p style="margin-bottom: 10px;"><strong style="color: var(--rose);">Blocker (Request changes):</strong></p>
+          <p style="font-size: 15.5px; background: #0b1220; padding: 10px; border-radius: 8px; margin-bottom: 12px;">
+            "Dòng 42 cho phép <code>capacity &lt;= 0</code> gửi thẳng lên API gây lỗi 500. Nhờ An chặn <code>capacity &gt; 0</code> trước khi submit nhé."
+          </p>
+          <p style="margin-bottom: 6px;"><strong style="color: var(--amber);">Nit (Gợi ý nhẹ, không chặn merge):</strong></p>
+          <p style="font-size: 15.5px; background: #0b1220; padding: 10px; border-radius: 8px;">
+            "[Nit] Đổi tên biến <code>d</code> thành <code>eventDate</code> cho dễ đọc hơn."
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <span class="tag">Phần 1 · Sau khi bị Request changes</span>
+      <h2>Không đóng PR cũ! Sửa ngay trên cùng branch</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Quy trình 5 bước của An</h3>
+          <ol>
+            <li>Vẫn đứng ở branch cũ <code>feat/12-form-tao-su-kien</code>.</li>
+            <li>Sửa lỗi check <code>capacity &gt; 0</code> và test lại trên trình duyệt.</li>
+            <li>Commit &amp; push tiếp lên nhánh cũ:
+              <pre style="margin-top: 8px;">git add src/components/CreateEventForm.tsx
+git commit -m "fix: chặn capacity nhỏ hơn 1"
+git push</pre>
+            </li>
+            <li>PR #18 trên GitHub <strong>tự động cập nhật</strong> commit mới!</li>
+            <li>Trả lời comment → <strong>Resolve conversation</strong> → bấm <strong>Re-request review</strong>.</li>
+          </ol>
+        </div>
+        <div class="card ok">
+          <h3>Khi Dũng đã Approve</h3>
+          <ul>
+            <li>An bấm <strong>Squash and merge</strong> (gom nhiều commit lặt vặt thành 1 commit sạch trên <code>main</code>).</li>
+            <li>Bấm <strong>Delete branch</strong> trên GitHub.</li>
+            <li>Issue #12 <strong>tự động đóng</strong> nhờ dòng <code>Closes #12</code>.</li>
+            <li>Cả đội về máy gõ:<br/><code>git switch main &amp;&amp; git pull</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <span class="tag">Phần 2 · Merge Conflict thực tế #1</span>
+      <h2>Hai bạn cùng thêm nút vào <code>src/app/page.tsx</code></h2>
+      <div class="grid-2">
+        <div>
+          <p style="margin-bottom: 10px;">Bình vừa merge nút <em>"Danh sách sự kiện"</em> vào <code>main</code> lúc 10h. An tách nhánh từ 9h thêm nút <em>"Tạo sự kiện mới"</em> ở cùng dòng → PR báo conflict!</p>
+          <div class="conflict-box">
+            <div class="c-line">  &lt;div className="flex flex-wrap gap-3"&gt;</div>
+            <div class="c-line c-head">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD (branch của An)</div>
+            <div class="c-line c-curr">    &lt;Button asChild&gt;</div>
+            <div class="c-line c-curr">      &lt;Link href="/events/new"&gt;Tạo sự kiện mới&lt;/Link&gt;</div>
+            <div class="c-line c-curr">    &lt;/Button&gt;</div>
+            <div class="c-line c-sep">=======</div>
+            <div class="c-line c-inc">    &lt;Button asChild variant="outline"&gt;</div>
+            <div class="c-line c-inc">      &lt;Link href="/events"&gt;Danh sách sự kiện&lt;/Link&gt;</div>
+            <div class="c-line c-inc">    &lt;/Button&gt;</div>
+            <div class="c-line c-main">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main (code của Bình vừa merge)</div>
+            <div class="c-line">  &lt;/div&gt;</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Cái bẫy &amp; Cách giải đúng</h3>
+          <ul>
+            <li style="color: var(--rose);"><strong>Bẫy:</strong> Bấm <code>Accept Current</code> → làm mất nút của Bình vừa làm sáng nay!</li>
+            <li style="color: var(--green);"><strong>Đúng:</strong> Chọn <strong>Accept Both</strong> để giữ cả 2 nút, xóa sạch dấu <code>&lt;&lt;&lt;</code> <code>===</code> <code>&gt;&gt;&gt;</code>.</li>
+            <li>Mở trình duyệt chạy thử trang <code>/</code> xem cả 2 nút đều hiện đẹp.</li>
+          </ul>
+          <pre style="margin-top: 10px;">git switch main &amp;&amp; git pull
+git switch feat/12-form-tao-su-kien
+git merge main
+# Sửa file &amp; test UI xong:
+git add src/app/page.tsx
+git commit
+git push</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <span class="tag">Phần 2 · Merge Conflict thực tế #2 &amp; #3</span>
+      <h2>Đừng bấm "Accept Both" một cách máy móc!</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Ví dụ #2: Trùng dòng trong TypeScript Interface</h3>
+          <div class="conflict-box" style="margin: 10px 0;">
+            <div class="c-line">export interface CreateEventInput {</div>
+            <div class="c-line">  title: string;</div>
+            <div class="c-line c-head">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</div>
+            <div class="c-line c-curr">  eventDate: string;</div>
+            <div class="c-line c-curr">  location: string;</div>
+            <div class="c-line c-sep">=======</div>
+            <div class="c-line c-inc">  eventDate: string;</div>
+            <div class="c-line c-inc">  maxCapacity: number;</div>
+            <div class="c-line c-main">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</div>
+            <div class="c-line">}</div>
+          </div>
+          <p style="font-size: 15.5px;">⚠️ Nếu bấm <strong>Accept Both</strong>, dòng <code>eventDate: string;</code> bị lặp 2 lần → gãy build! Phải tự tay xóa dòng trùng và chạy <code>npm run build</code> kiểm tra.</p>
+        </div>
+        <div class="card warn">
+          <h3>Ví dụ #3: Sửa trái ngược nhau &amp; Phao cứu sinh</h3>
+          <div class="conflict-box" style="margin: 10px 0;">
+            <div class="c-line c-head">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</div>
+            <div class="c-line c-curr">const MAX_CAPACITY = 200;</div>
+            <div class="c-line c-sep">=======</div>
+            <div class="c-line c-inc">const MAX_CAPACITY = 100;</div>
+            <div class="c-line c-main">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</div>
+          </div>
+          <ul>
+            <li><strong>Không tự đoán!</strong> Nhắn ngay cho người viết đoạn còn lại để chốt 100 hay 200.</li>
+            <li><strong>Phao cứu sinh khi sửa rối tung:</strong> Gõ <code>git merge --abort</code> để quay về sạch sẽ trước lúc merge.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <span class="tag">Phần 3 · Thảo luận tình huống</span>
+      <h2>Nếu là bạn trong dự án thật, bạn chọn gì?</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Tình huống 1</h3>
+          <p style="font-size: 15px;">PR #18 bị Reviewer bấm <strong>Request changes</strong>. Bạn làm gì?</p>
+          <button class="quiz-opt" onclick="pick(this, false, 'Sai rồi! Mở PR mới sẽ mất lịch sử thảo luận và làm rác repo.')">A. Đóng PR #18, mở PR #19 mới</button>
+          <button class="quiz-opt" onclick="pick(this, true, 'Chính xác! Commit & push tiếp lên nhánh cũ, PR #18 tự cập nhật.')">B. Sửa tiếp trên nhánh cũ rồi push</button>
+          <button class="quiz-opt" onclick="pick(this, false, 'Không được! Merge khi chưa được Approve là vi phạm quy trình.')">C. Tự merge luôn cho kịp giờ</button>
+          <div class="quiz-feedback"></div>
+        </div>
+        <div class="card">
+          <h3>Tình huống 2</h3>
+          <p style="font-size: 15px;">Merge <code>main</code> bị conflict menu: bạn thêm <em>"Liên hệ"</em>, <code>main</code> vừa thêm <em>"Giới thiệu"</em>.</p>
+          <button class="quiz-opt" onclick="pick(this, false, 'Nguy hiểm! Bạn sẽ làm mất nút Giới thiệu của đồng đội.')">A. Bấm Accept Current cho nhanh</button>
+          <button class="quiz-opt" onclick="pick(this, true, 'Chuẩn! Giữ cả 2 nút, xóa marker rồi mở web test lại giao diện.')">B. Giữ cả 2, xóa dấu và test UI</button>
+          <button class="quiz-opt" onclick="pick(this, false, 'Tuyệt đối cấm force push lên main.')">C. git push --force đè lên main</button>
+          <div class="quiz-feedback"></div>
+        </div>
+        <div class="card">
+          <h3>Tình huống 3</h3>
+          <p style="font-size: 15px;">Đang giải conflict thì lỡ xóa nhầm nửa file, rối quá không nhớ bản cũ.</p>
+          <button class="quiz-opt" onclick="pick(this, true, 'Chuẩn xác! git merge --abort đưa bạn về nguyên vẹn trước lúc merge.')">A. git merge --abort</button>
+          <button class="quiz-opt" onclick="pick(this, false, 'Đừng commit code đang hỏng và còn dấu conflict!')">B. git commit -m "fix" cho xong</button>
+          <button class="quiz-opt" onclick="pick(this, false, 'Quá cực đoan và sẽ mất hết code bạn vừa làm nếu chưa push.')">C. Xóa thư mục rồi clone lại</button>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>ITSC Solutions · PR &amp; Merge Conflict trong Dự án Thật</div>
+    <div class="nav-btns">
+      <button class="nav-btn" id="prevBtn" onclick="move(-1)">← Trước</button>
+      <span id="counter">1 / 7</span>
+      <button class="nav-btn" id="nextBtn" onclick="move(1)">Tiếp →</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      document.getElementById('counter').textContent = `${idx + 1} / ${slides.length}`;
+      document.getElementById('progress').style.width = `${((idx + 1) / slides.length) * 100}%`;
+      document.getElementById('prevBtn').disabled = idx === 0;
+      document.getElementById('nextBtn').disabled = idx === slides.length - 1;
+    }
+
+    function move(delta) {
+      const next = idx + delta;
+      if (next >= 0 && next < slides.length) { idx = next; render(); }
+    }
+
+    function pick(btn, isRight, msg) {
+      const card = btn.closest('.card');
+      card.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isRight ? 'correct' : 'wrong');
+      card.querySelector('.quiz-feedback').textContent = msg;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); move(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+    });
+
+    render();
+  </script>
+</body>
+</html>
