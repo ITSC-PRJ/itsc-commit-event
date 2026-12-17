@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workshop Git &amp; GitHub Workflow (60 phút)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .progress-bar {
+      height: 4px;
+      background: var(--surface);
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--violet));
+      transition: width 0.25s ease;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 48px;
+      overflow-y: auto;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1100px;
+      animation: fadeIn 0.2s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 46px; line-height: 1.15; margin-bottom: 16px; }
+    h2 { font-size: 34px; line-height: 1.2; margin-bottom: 20px; }
+    h3 { font-size: 20px; margin-bottom: 8px; color: var(--accent); }
+    p, li { font-size: 19px; line-height: 1.55; color: #e2e8f0; }
+    .subtitle { font-size: 22px; color: var(--muted); margin-bottom: 28px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .card.highlight { border-color: var(--accent); background: rgba(56, 189, 248, 0.07); }
+    .card.warn { border-color: var(--rose); background: rgba(251, 113, 133, 0.08); }
+    .card.ok { border-color: var(--green); background: rgba(52, 211, 153, 0.08); }
+    ul { padding-left: 22px; }
+    li + li { margin-top: 8px; }
+    code {
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      background: #0b1220;
+      color: #7dd3fc;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.9em;
+    }
+    pre {
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 15px;
+      line-height: 1.55;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 16px;
+    }
+    .step-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+    .quiz-btn {
+      margin-top: 12px;
+      background: var(--surface-2);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .quiz-btn:hover { background: rgba(251, 191, 36, 0.15); }
+    .quiz-ans {
+      display: none;
+      margin-top: 10px;
+      color: var(--green);
+      font-weight: 600;
+      font-size: 17px;
+    }
+    .quiz-ans.show { display: block; }
+    .conflict-box {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      background: #0b1220;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 16px;
+    }
+    .c-line { padding: 8px 16px; }
+    .c-head { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; font-weight: 700; }
+    .c-curr { background: rgba(56, 189, 248, 0.1); }
+    .c-sep { background: rgba(148, 163, 184, 0.2); color: var(--muted); font-weight: 700; }
+    .c-inc { background: rgba(52, 211, 153, 0.1); }
+    .c-main { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; font-weight: 700; }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 32px;
+      border-top: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .nav-btns { display: flex; gap: 10px; align-items: center; }
+    .nav-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; font-size: 16px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--accent); font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+  </style>
+</head>
+<body>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+  <main>
+    <!-- SLIDE 1 -->
+    <section class="slide active">
+      <span class="tag">ITSC Solutions · Workshop 60 phút</span>
+      <h1>Git &amp; GitHub Workflow thực chiến</h1>
+      <p class="subtitle">Từ Issue đến Pull Request được Merge cho đội 4 người</p>
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Mục tiêu cuối buổi</h3>
+          <ul>
+            <li><strong>1 PR đã merge</strong> trên repo sandbox, liên kết Issue.</li>
+            <li><strong>Ít nhất 1 lần review</strong> PR của đồng đội.</li>
+            <li>Hiểu dấu hiệu <strong>conflict</strong> và biết hỏi ai khi gặp.</li>
+            <li>Sẵn sàng mở PR đầu tiên trên <strong>repo thật</strong> của đội.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Lịch trình 60 phút</h3>
+          <ul>
+            <li><strong>0–12':</strong> Mở đầu &amp; Mô hình tư duy</li>
+            <li><strong>12–27':</strong> Demo live từng lệnh (gõ theo)</li>
+            <li><strong>27–52':</strong> Thực hành Bài 1 &amp; Review chéo (Breakout)</li>
+            <li><strong>52–60':</strong> Conflict, Chốt luật &amp; Bài về nhà</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <span class="tag">Phần 1 · Phút 0–5</span>
+      <h2>Vì sao phải dùng Git &amp; Workflow?</h2>
+      <div class="grid-2">
+        <div class="card warn">
+          <h3>Khi gửi code qua Zalo / Drive</h3>
+          <ul>
+            <li>Hai người sửa cùng 1 file → <strong>ghi đè mất bài của nhau</strong>.</li>
+            <li>Không biết ai đã sửa dòng nào, sửa lúc nào.</li>
+            <li>Code chạy lỗi → không có nút quay lại bản chạy được hôm qua.</li>
+          </ul>
+        </div>
+        <div class="card ok">
+          <h3>Khi dùng Git + GitHub Flow</h3>
+          <ul>
+            <li><strong>Git:</strong> Máy chụp lịch sử thay đổi trên máy bạn.</li>
+            <li><strong>GitHub:</strong> Ngôi nhà chung để cả đội ghép code.</li>
+            <li><strong>Workflow:</strong> Luật chơi giúp 4 người làm song song không giẫm chân nhau.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 18px;">
+        <p>📌 <strong>Thể lệ cuộc thi:</strong> Mỗi thành viên cần tối thiểu <strong>2 PR đã merge</strong> vào <code>main</code> của repo đội. Kiểm tra chat: gõ <code>ok</code> nếu bạn đã <code>git clone</code> được repo sandbox!</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <span class="tag">Phần 2 · Phút 5–12 · Mô hình tư duy</span>
+      <h2>5 khái niệm cốt lõi (chưa cần gõ lệnh)</h2>
+      <div class="grid-3" style="margin-bottom: 16px;">
+        <div class="card">
+          <h3>1. Repository (Repo)</h3>
+          <p>Thư mục dự án kèm <strong>toàn bộ lịch sử</strong> thay đổi từ lúc mới tạo.</p>
+        </div>
+        <div class="card">
+          <h3>2. Commit</h3>
+          <p>Một <strong>ảnh chụp có tên</strong> của dự án tại một thời điểm + lời mô tả bạn đã làm gì.</p>
+        </div>
+        <div class="card">
+          <h3>3. Branch</h3>
+          <p><strong>Bản nháp riêng</strong> để bạn làm việc mà không đụng vào bản chính <code>main</code>.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>4. Local vs Remote (<code>origin</code>)</h3>
+          <p><strong>Local</strong> là bản trên máy bạn. <strong>Remote (<code>origin</code>)</strong> là bản trên GitHub.</p>
+        </div>
+        <div class="card highlight">
+          <h3>5. Pull Request (PR)</h3>
+          <p>Lời đề nghị gộp branch của bạn vào <code>main</code>, kèm chỗ để đồng đội đọc và góp ý.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 16px;">
+        <p>💡 <strong>Ví dụ Google Docs:</strong> Làm bài nhóm trên Docs — <strong>Branch</strong> là bản nháp riêng của bạn, <strong>PR</strong> là gửi bản nháp cho nhóm duyệt, <strong>Merge</strong> là chép vào bản chính.</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <span class="tag">Phần 2 · Phút 5–12 · Mô hình tư duy</span>
+      <h2>Đường đi của code qua 4 vùng của Git</h2>
+      <div class="card" style="padding: 26px;">
+        <svg viewBox="0 0 960 270" width="100%" style="max-height: 310px;">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+            </marker>
+          </defs>
+          <!-- Box 1 -->
+          <rect x="15" y="40" width="195" height="125" rx="14" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+          <text x="112" y="78" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="700">1. Working Dir</text>
+          <text x="112" y="106" text-anchor="middle" fill="#94a3b8" font-size="14">Thư mục làm việc</text>
+          <text x="112" y="132" text-anchor="middle" fill="#fbbf24" font-size="13">Sửa file trong VS Code</text>
+
+          <!-- Box 2 -->
+          <rect x="260" y="40" width="195" height="125" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="357" y="78" text-anchor="middle" fill="#38bdf8" font-size="18" font-weight="700">2. Staging Area</text>
+          <text x="357" y="106" text-anchor="middle" fill="#94a3b8" font-size="14">Khu vực chuẩn bị</text>
+          <text x="357" y="132" text-anchor="middle" fill="#cbd5e1" font-size="13">Chọn file sẽ chụp ảnh</text>
+
+          <!-- Box 3 -->
+          <rect x="505" y="40" width="195" height="125" rx="14" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+          <text x="602" y="78" text-anchor="middle" fill="#a78bfa" font-size="18" font-weight="700">3. Local Repo</text>
+          <text x="602" y="106" text-anchor="middle" fill="#94a3b8" font-size="14">Kho trên máy bạn</text>
+          <text x="602" y="132" text-anchor="middle" fill="#cbd5e1" font-size="13">Lưu ảnh chụp (commit)</text>
+
+          <!-- Box 4 -->
+          <rect x="750" y="40" width="195" height="125" rx="14" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+          <text x="847" y="78" text-anchor="middle" fill="#34d399" font-size="18" font-weight="700">4. GitHub (origin)</text>
+          <text x="847" y="106" text-anchor="middle" fill="#94a3b8" font-size="14">Remote chung cả đội</text>
+          <text x="847" y="132" text-anchor="middle" fill="#cbd5e1" font-size="13">Nơi mở PR &amp; review</text>
+
+          <!-- Forward Arrows -->
+          <line x1="210" y1="95" x2="254" y2="95" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <text x="232" y="83" text-anchor="middle" fill="#7dd3fc" font-size="13" font-family="Consolas">git add</text>
+
+          <line x1="455" y1="95" x2="499" y2="95" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <text x="477" y="83" text-anchor="middle" fill="#7dd3fc" font-size="13" font-family="Consolas">git commit</text>
+
+          <line x1="700" y1="95" x2="744" y2="95" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <text x="722" y="83" text-anchor="middle" fill="#7dd3fc" font-size="13" font-family="Consolas">git push</text>
+
+          <!-- Pull Arrow -->
+          <path d="M 847 165 L 847 222 L 112 222 L 112 172" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-green)"/>
+          <rect x="380" y="206" width="200" height="28" rx="6" fill="#0f172a"/>
+          <text x="480" y="225" text-anchor="middle" fill="#34d399" font-size="14" font-family="Consolas">git pull (lấy code mới về máy)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <span class="tag">Phần 2 · Phút 5–12 · Vòng lặp chuẩn</span>
+      <h2>Vòng GitHub Flow 8 bước hôm nay</h2>
+      <div class="grid-4" style="margin-bottom: 20px;">
+        <div class="step-pill"><span class="step-num">1</span>Mở Issue đọc việc</div>
+        <div class="step-pill"><span class="step-num">2</span>Tạo branch từ <code>main</code></div>
+        <div class="step-pill"><span class="step-num">3</span>Sửa file &amp; commit</div>
+        <div class="step-pill"><span class="step-num">4</span>Push lên GitHub</div>
+        <div class="step-pill"><span class="step-num">5</span>Mở Pull Request</div>
+        <div class="step-pill"><span class="step-num">6</span>Đồng đội review</div>
+        <div class="step-pill"><span class="step-num">7</span>Squash &amp; merge</div>
+        <div class="step-pill"><span class="step-num">8</span>Pull <code>main</code> về máy</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <p><strong>Hỏi nhanh 1:</strong> Sau khi sửa file nhưng chưa <code>git add</code>, file đang ở vùng nào?</p>
+          <button class="quiz-btn" onclick="toggleAns(this)">Xem đáp án</button>
+          <div class="quiz-ans">→ Vùng 1: Thư mục làm việc (Working Directory).</div>
+        </div>
+        <div class="card">
+          <p><strong>Hỏi nhanh 2:</strong> Ai là người bấm Merge?</p>
+          <button class="quiz-btn" onclick="toggleAns(this)">Xem đáp án</button>
+          <div class="quiz-ans">→ Tác giả PR, sau khi có ít nhất 1 đồng đội bấm Approve!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <span class="tag">Phần 3 · Quy ước của các đội</span>
+      <h2>Quy ước đặt tên &amp; Pull Request</h2>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Hạng mục</th><th>Quy ước</th><th>Ví dụ</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Nhánh chính</strong></td><td><code>main</code> luôn chạy được; không push thẳng lên <code>main</code></td><td>—</td></tr>
+            <tr><td><strong>Tên branch</strong></td><td><code>&lt;loại&gt;/&lt;số-issue&gt;-&lt;mô-tả-không-dấu&gt;</code> (<code>feat</code>, <code>fix</code>, <code>docs</code>, <code>chore</code>)</td><td><code>feat/12-form-tao-su-kien</code></td></tr>
+            <tr><td><strong>Commit</strong></td><td><code>&lt;loại&gt;: &lt;mô tả ngắn&gt;</code>, mỗi commit 1 việc nhỏ</td><td><code>feat: thêm form tạo sự kiện</code></td></tr>
+            <tr><td><strong>Pull Request</strong></td><td>1 PR = 1 Issue; mô tả có <code>Closes #&lt;số&gt;</code>, cách kiểm tra, ảnh chụp</td><td><code>Closes #12</code></td></tr>
+            <tr><td><strong>Cấm đưa lên</strong></td><td><code>.env</code>, API key, mật khẩu, <code>node_modules/</code>, file build</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <span class="tag">Phần 4 &amp; 5 · Phút 27–52 · Breakout Room</span>
+      <h2>Thực hành Bài 1 &amp; Review chéo</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Kiểm tra trước khi nhờ Review (18')</h3>
+          <ul>
+            <li>Tạo file <code>members/&lt;username&gt;.md</code> (không đụng file bạn khác).</li>
+            <li>Tên branch &amp; commit message đúng quy ước.</li>
+            <li>Mô tả PR có <code>Closes #&lt;số Issue&gt;</code>.</li>
+            <li>Đã chọn 1 đồng đội làm <strong>Reviewer</strong>.</li>
+          </ul>
+          <p style="margin-top: 12px; color: var(--amber);">⏱️ Phút 35: check push · Phút 40: còn 5 phút.</p>
+        </div>
+        <div class="card highlight">
+          <h3>Xoay vòng Review &amp; Merge (7')</h3>
+          <p style="margin-bottom: 10px;"><strong>A → B → C → D → A</strong> (ai cũng review và được review).</p>
+          <ul>
+            <li>Mentor chọn <strong>1 cặp</strong> làm vòng <em>Request changes → Sửa trên cùng branch → Push → Approve</em>.</li>
+            <li>3 cặp còn lại: đọc diff → góp ý/Approve.</li>
+            <li>Được Approve → bấm <strong>Squash and merge</strong> → <strong>Delete branch</strong> → <code>git switch main &amp;&amp; git pull</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide">
+      <span class="tag">Phần 6 · Phút 52–58 · Merge Conflict</span>
+      <h2>Đọc dấu hiệu Conflict &amp; cách xử lý</h2>
+      <div class="grid-2">
+        <div>
+          <div class="conflict-box">
+            <div class="c-line c-head">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD (code trên branch của bạn)</div>
+            <div class="c-line c-curr">Làm nhanh nhưng vẫn phải review kỹ.</div>
+            <div class="c-line c-sep">=======</div>
+            <div class="c-line c-inc">Chậm mà chắc còn hơn nhanh mà đè code.</div>
+            <div class="c-line c-main">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main (code mới từ main)</div>
+          </div>
+          <div class="card" style="margin-top: 14px;">
+            <p>💡 Trong VS Code có nút: <strong>Accept Current</strong>, <strong>Accept Incoming</strong>, <strong>Accept Both</strong>. Nhớ <strong>xóa hết</strong> các dòng dấu <code>&lt;&lt;&lt;</code>, <code>===</code>, <code>&gt;&gt;&gt;</code>!</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>4 bước xử lý khi PR báo Conflict</h3>
+          <pre>git switch main
+git pull
+git switch &lt;ten-branch-cua-ban&gt;
+git merge main
+# Mở VS Code chọn/sửa nội dung cuối &amp; xóa dấu
+git add &lt;file-da-sua&gt;
+git commit
+git push</pre>
+          <p style="margin-top: 10px; font-size: 16px; color: var(--rose);">⚠️ Không chắc giữ đoạn nào → <strong>hỏi người viết đoạn còn lại</strong>, đừng tự xóa code của bạn!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide">
+      <span class="tag">Phần 7 · Phút 58–60 · Chốt &amp; Bài về nhà</span>
+      <h2>5 luật của đội &amp; Việc tiếp theo</h2>
+      <div class="grid-2">
+        <div class="card ok">
+          <h3>5 luật của đội</h3>
+          <ol style="padding-left: 22px;">
+            <li>Không push thẳng lên <code>main</code>.</li>
+            <li><code>git pull</code> trên <code>main</code> trước khi tạo branch mới.</li>
+            <li>Một Issue, một branch, một PR.</li>
+            <li>PR nhỏ và luôn có người khác review.</li>
+            <li>Kẹt thì hỏi sớm kèm ảnh chụp lỗi, lệnh vừa gõ &amp; <code>git status</code>.</li>
+          </ol>
+        </div>
+        <div class="card highlight">
+          <h3>Bài về nhà</h3>
+          <ul>
+            <li><strong>Bài 2 (trong 3 ngày):</strong> Mở PR đầu tiên trên <strong>repo thật</strong> của đội — tạo <code>docs/team/&lt;username&gt;.md</code> (tính là PR #1 của cuộc thi).</li>
+            <li><strong>Bài 3 (khuyến khích):</strong> Tự tạo &amp; giải conflict trên <code>practice/motto-&lt;số&gt;.txt</code> trong repo sandbox.</li>
+          </ul>
+          <p style="margin-top: 14px; color: var(--amber);">💬 Gõ vào chat: <strong>Bước nào bạn còn chưa chắc nhất?</strong></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>ITSC Solutions · Workshop Git &amp; GitHub Workflow</div>
+    <div class="nav-btns">
+      <button class="nav-btn" id="prevBtn" onclick="move(-1)">← Trước</button>
+      <span id="counter">1 / 9</span>
+      <button class="nav-btn" id="nextBtn" onclick="move(1)">Tiếp →</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      document.getElementById('counter').textContent = `${idx + 1} / ${slides.length}`;
+      document.getElementById('progress').style.width = `${((idx + 1) / slides.length) * 100}%`;
+      document.getElementById('prevBtn').disabled = idx === 0;
+      document.getElementById('nextBtn').disabled = idx === slides.length - 1;
+    }
+
+    function move(delta) {
+      const next = idx + delta;
+      if (next >= 0 && next < slides.length) {
+        idx = next;
+        render();
+      }
+    }
+
+    function toggleAns(btn) {
+      const ans = btn.nextElementSibling;
+      ans.classList.toggle('show');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); move(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+    });
+
+    render();
+  </script>
+</body>
+</html>

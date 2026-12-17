@@ -1,0 +1,13 @@
+# Không đưa file môi trường, secret và thư mục build lên repo
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+.next/
+
+# File hệ điều hành và editor cá nhân
+.DS_Store
+Thumbs.db
+*.log
