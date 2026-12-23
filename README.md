@@ -18,7 +18,7 @@ Cuộc thi kéo dài **4 tuần**. Hạn nộp mỗi tuần là **21:00 ngày cu
 | Buổi | Thực hành | Đầu ra |
 |---|---|---|
 | [WS1](workshops/ws1/README.md) | Git & GitHub Workflow (60 phút) trên repo sandbox và ví dụ dự án thật | PR có đồng đội review & xử lý conflict |
-| [WS2](workshops/ws2/README.md) | Tích hợp giao diện, API và SQLite | PR có kiểm thử và xử lý conflict |
+| [WS2](workshops/ws2/README.md) | Antigravity & Github | PR có kiểm thử và xử lý conflict |
 | [WS3](workshops/ws3/README.md) | Kiểm thử chéo và diễn tập | Bảng kết quả, slide và video dự phòng |
 
 ## Starter Pack
