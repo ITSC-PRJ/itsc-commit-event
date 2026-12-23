@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Căng Tin Nhanh · Bản Starter</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <h1 class="site-title">Căng Tin Nhanh</h1>
+        <p class="site-subtitle">
+          Chọn món trước, nhận mã 4 số, khỏi phải xếp hàng lâu.
+        </p>
+      </div>
+    </header>
+
+    <main class="container page-content">
+      <section class="panel" aria-labelledby="menu-heading">
+        <h2 id="menu-heading" class="panel-title">Thực đơn</h2>
+        <div id="menu-list" class="menu-list">
+          <p class="empty-state">TODO (Thành viên A): Hiển thị 5 món tại đây.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="cart-heading">
+        <h2 id="cart-heading" class="panel-title">Giỏ hàng</h2>
+        <div id="cart-items" class="cart-list">
+          <p class="empty-state">TODO (Thành viên B): Hiển thị các món đã chọn.</p>
+        </div>
+        <div class="cart-summary">
+          <span>Tổng cộng</span>
+          <strong id="cart-total">0 ₫</strong>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="order-heading">
+        <h2 id="order-heading" class="panel-title">Đặt món</h2>
+        <button id="order-btn" class="btn btn-primary btn-block" type="button">
+          Đặt món ngay
+        </button>
+        <div
+          id="order-result"
+          class="order-message"
+          role="status"
+          aria-live="polite"
+        ></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>Dự án thực hành Workshop 2 · Bản mô phỏng (localStorage)</p>
+      </div>
+    </footer>
+
+    <!-- Giữ đúng thứ tự nạp script theo giao kèo trong AGENTS.md -->
+    <script src="js/menu.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/order.js"></script>
+  </body>
+</html>
